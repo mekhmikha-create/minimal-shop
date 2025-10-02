@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minimal Style UA</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #fff; color: #333; }
+    header { background: #111; color: #fff; padding: 20px; text-align: center; }
+    nav { display: flex; justify-content: center; gap: 20px; background: #f9f9f9; padding: 10px; }
+    nav a { text-decoration: none; color: #333; font-weight: bold; }
+    .hero { text-align: center; padding: 50px 20px; background: #f1f1f1; }
+    .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; padding: 20px; }
+    .product { border: 1px solid #eee; border-radius: 10px; padding: 20px; text-align: center; transition: 0.3s; }
+    .product:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .product img { max-width: 100%; border-radius: 10px; }
+    .btn { display: inline-block; margin-top: 10px; padding: 10px 20px; background: #111; color: #fff; text-decoration: none; border-radius: 5px; transition: 0.3s; cursor: pointer; }
+    .btn:hover { background: #333; }
+    footer { text-align: center; padding: 20px; background: #111; color: #fff; margin-top: 20px; }
+    #cart, #checkout, .upload-section { padding: 20px; border-top: 2px solid #eee; margin: 20px; }
+    #cart ul { list-style: none; padding: 0; }
+    #cart li { margin-bottom: 10px; }
+    input, textarea { width: 80%; padding: 8px; margin: 5px 0; border: 1px solid #ccc; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Minimal Style</h1>
+    <p>Сучасний мінімалістичний інтернет-магазин</p>
+  </header>
+
+  <nav>
+    <a href="#">Головна</a>
+    <a href="#products">Товари</a>
+    <a href="#about">Про нас</a>
+    <a href="#contact">Контакти</a>
+  </nav>
+
+  <section class="hero">
+    <h2>Ласкаво просимо!</h2>
+    <p>Купуйте найкращі товари у зручному форматі</p>
+    <a href="#products" class="btn">До каталогу</a>
+  </section>
+
+  <section class="products" id="products">
+    <div class="product">
+      <img src="https://via.placeholder.com/250" alt="Товар 1">
+      <h3>Товар 1</h3>
+      <p>Опис товару 1</p>
+      <p><b>400 грн</b></p>
+      <button class="btn" onclick="addToCart('Товар 1', 400)">Купити</button>
+    </div>
+    <div class="product">
+      <img src="https://via.placeholder.com/250" alt="Товар 2">
+      <h3>Товар 2</h3>
+      <p>Опис товару 2</p>
+      <p><b>700 грн</b></p>
+      <button class="btn" onclick="addToCart('Товар 2', 700)">Купити</button>
+    </div>
+    <div class="product">
+      <img src="https://via.placeholder.com/250" alt="Товар 3">
+      <h3>Товар 3</h3>
+      <p>Опис товару 3</p>
+      <p><b>800 грн</b></p>
+      <button class="btn" onclick="addToCart('Товар 3', 800)">Купити</button>
+    </div>
+  </section>
+
+  <section id="cart">
+    <h2>🛒 Кошик</h2>
+    <ul id="cart-items"></ul>
+    <p><b>Сума: <span id="total">0</span> грн</b></p>
+    <button class="btn" onclick="checkout()">Оформити замовлення</button>
+  </section>
+
+  <section class="checkout" id="checkout" style="display:none;">
+    <h2>Оформлення замовлення</h2>
+    <form id="order-form" onsubmit="sendOrder(event)">
+      <label>Ім'я:<br><input type="text" id="customer-name" required></label><br>
+      <label>Телефон:<br><input type="tel" id="customer-phone" required></label><br>
+      <label>Email:<br><input type="email" id="customer-email" required></label><br>
+      <h3>Ваше замовлення:</h3>
+      <pre id="order-summary"></pre>
+      <button type="submit" class="btn">Відправити замовлення</button>
+    </form>
+  </section>
+
+  <section class="upload-section">
+    <h2>Додати новий товар</h2>
+    <input type="file" id="productImage" required><br>
+    <input type="text" id="productName" placeholder="Назва товару" required><br>
+    <input type="number" id="productPrice" placeholder="Ціна" required><br>
+    <button class="btn" onclick="addProduct()">Додати товар</button>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Мій Магазин | Всі права захищено</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@2/dist/email.min.js"></script>
+  <script>
+    emailjs.init("OExS•••••••••••••••••");
+
+    let cart = [];
+
+    function addToCart(name, price) {
+      cart.push({ name, price });
+      renderCart();
+    }
+
+    function renderCart() {
+      const cartItems = document.getElementById("cart-items");
+      cartItems.innerHTML = "";
+      let total = 0;
+      cart.forEach(item => {
+        total += item.price;
+        const li = document.createElement("li");
+        li.textContent = `${item.name} - ${item.price} грн`;
+        cartItems.appendChild(li);
+      });
+      document.getElementById("total").innerText = total;
+    }
+
+    function checkout() {
+      if (cart.length === 0) { alert("Кошик порожній!"); return; }
+      document.getElementById("checkout").style.display = "block";
+      let summary = "";
+      cart.forEach(item => { summary += `${item.name} - ${item.price} грн\n`; });
+      summary += "\nСума: " + document.getElementById("total").innerText + " грн";
+      document.getElementById("order-summary").innerText = summary;
+    }
+
+    function sendOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById("customer-name").value;
+      const phone = document.getElementById("customer-phone").value;
+      const email = document.getElementById("customer-email").value;
+      const orderDetails = document.getElementById("order-summary").innerText;
+      const templateParams = { customer_name: name, customer_phone: phone, customer_email: email, order_details: orderDetails };
+      emailjs.send("service_4pk3x59", "template_a8nn0pk", templateParams)
+        .then(function(){ alert("✅ Дякуємо за замовлення! Ми з вами зв’яжемося."); document.getElementById("order-form").reset(); document.getElementById("checkout").style.display="none"; cart=[]; renderCart(); },
+              function(error){ alert("❌ Помилка: " + JSON.stringify(error)); });
+    }
+
+    function addProduct() {
+      const name = document.getElementById("productName").value;
+      const price = parseInt(document.getElementById("productPrice").value);
+      const imageInput = document.getElementById("productImage");
+      if (!name || !price || !imageInput.files[0]) { alert('Будь ласка, заповніть усі поля!'); return; }
+      const reader = new FileReader();
+      reader.onload = function(e){
+        const productsSection = document.getElementById('products');
+        const div = document.createElement('div');
+        div.classList.add('product');
+        div.innerHTML = `<img src='${e.target.result}' alt='${name}'><h3>${name}</h3><p>Новий доданий товар</p><p><b>${price} грн</b></p><button class='btn' onclick="addToCart('${name}', ${price})">Купити</button>`;
+        productsSection.appendChild(div);
+      };
+      reader.readAsDataURL(imageInput.files[0]);
+      document.getElementById("productName").value = '';
+      document.getElementById("productPrice").value = '';
+      document.getElementById("productImage").value = '';
+    }
+  </script>
+</body>
+</html>
